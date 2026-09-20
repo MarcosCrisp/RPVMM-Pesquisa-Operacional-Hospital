@@ -148,7 +148,7 @@ def alocar_greedy(cirurgias, calendario):
 
 
 # ---------------------------------------------------------------------------
-# 3. Entregaveis 1, 2 e 3: contagens e horas
+# 3. Contagens e horas
 # ---------------------------------------------------------------------------
 
 def calcular_metricas(bins, fila_restante, total_cirurgias):
@@ -173,7 +173,7 @@ def calcular_metricas(bins, fila_restante, total_cirurgias):
 
 
 # ---------------------------------------------------------------------------
-# 4. Entregavel 4: mapa visual de um dia
+# 4. Mapa visual de um dia
 # ---------------------------------------------------------------------------
 
 def montar_horarios_do_dia(bins, dia):
@@ -208,10 +208,7 @@ def montar_horarios_do_dia(bins, dia):
 
 
 def plotar_mapa_do_dia(salas_do_dia, dia, caminho_saida):
-    """
-    Gera o mapa visual (grafico de Gantt) das salas e horarios para um
-    unico dia, como pedido no entregavel 4.
-    """
+ 
     salas_ordenadas = sorted(salas_do_dia.keys())
     fig, ax = plt.subplots(figsize=(12, 0.8 * len(salas_ordenadas) + 2))
 
@@ -235,10 +232,9 @@ def plotar_mapa_do_dia(salas_do_dia, dia, caminho_saida):
 
     ax.set_yticks(range(len(salas_ordenadas)))
     ax.set_yticklabels(salas_ordenadas)
-    ax.set_xlabel("Horario (minutos desde 00:00)")
-    ax.set_title(f"Mapa de alocacao - {dia.strftime('%d/%m/%Y')}")
+    ax.set_xlabel("Horario")
+    ax.set_title(f"Mapa Visual do Bloco Cirúrgico - {dia.strftime('%d/%m/%Y')}")
 
-    # eixo x com horas legiveis (07:00, 08:00, ...)
     inicio_eixo = 7 * 60
     fim_eixo = 19 * 60
     ax.set_xlim(inicio_eixo, fim_eixo)
@@ -280,7 +276,6 @@ def main(caminho_arquivo, dia_desejado=None):
     print(f"Horas de sala vazias:   {metricas['horas_vazias']} h")
     print(f"Horas de sala disponiveis (total): {metricas['horas_totais_disponiveis']} h")
 
-    # Entregavel 4: mapa visual do dia escolhido
     dias_com_cirurgias = sorted({
         data for (_, data), b in bins.items() if b["cirurgias"]
     })
