@@ -1,0 +1,1 @@
+Pasta dedicada a organizar as entregas parciais
