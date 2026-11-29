@@ -1,0 +1,55 @@
+{
+  "cenario": "S3",
+  "reserva": 0.15,
+  "setup_min": 30,
+  "turno_medico": true,
+  "seed": 42,
+  "etapas": {
+    "construtivo_FIFO": {
+      "cirurgias": 903,
+      "violacoes": 0,
+      "tempo_s": 0.09
+    },
+    "construtivo_SPT": {
+      "cirurgias": 870,
+      "violacoes": 0,
+      "tempo_s": 0.05
+    },
+    "melhor_inicial": {
+      "cirurgias": 903,
+      "violacoes": 0,
+      "tempo_s": 1.02
+    },
+    "final": {
+      "cirurgias": 949,
+      "violacoes": 0,
+      "tempo_s": 60.0,
+      "iteracoes": 25949,
+      "aceitas": 18712
+    }
+  },
+  "metricas": {
+    "cirurgias": 949,
+    "fila_restante": 351,
+    "horas_capacidade_total": 2280.0,
+    "horas_capacidade_util": 1938.0,
+    "horas_cirurgia": 1259.4,
+    "horas_setup": 360.5,
+    "ocupacao_capacidade_util": 0.836,
+    "cirurgias_por_prioridade": {
+      "1": 77,
+      "2": 190,
+      "3": 409,
+      "4": 273
+    }
+  },
+  "analise_urgencia": {
+    "dias_uteis_historico": 261,
+    "urgencias_por_dia_media": 2.38,
+    "minutos_reservados_dia": 540.0,
+    "minutos_urgencia_dia_media": 309.3,
+    "minutos_urgencia_dia_p90": 626.0,
+    "pct_dias_em_que_a_reserva_basta": 83.5,
+    "reserva_necessaria_p90_pct": 17.39
+  }
+}
