@@ -1,0 +1,16 @@
+id_caixa,descricao,quantidade_estoque,ciclo_reprocessamento_horas,capacidade_autoclave_ciclos_dia
+CX01,Caixa basica de cirurgia geral,9,7,6
+CX02,Caixa de videolaparoscopia,6,8,6
+CX03,Caixa de artroplastia de joelho,3,9,6
+CX04,Caixa de artroplastia de quadril,3,9,6
+CX05,Caixa de osteossintese,4,8,6
+CX06,Caixa de coluna,2,10,6
+CX07,Caixa de cirurgia cardiaca,3,10,6
+CX08,Caixa de microcirurgia,2,9,6
+CX09,Caixa de neurocirurgia,2,10,6
+CX10,Caixa de urologia endoscopica,4,7,6
+CX11,Caixa de ginecologia,5,7,6
+CX12,Caixa vascular,3,8,6
+CX13,Caixa de otorrinolaringologia,4,6,6
+CX14,Caixa de oftalmologia,5,5,6
+CX15,Caixa de tecidos moles,7,6,6

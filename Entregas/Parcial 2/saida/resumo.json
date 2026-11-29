@@ -1,0 +1,59 @@
+{
+  "diagnostico_etapa1": {
+    "cirurgia_repetida": 0,
+    "cirurgia_fora_da_fila": 0,
+    "medico_dia_indisponivel": 412,
+    "medico_sobreposto": 72,
+    "fora_do_expediente": 0,
+    "invade_reserva_urgencia": 305,
+    "caixa_dia_acima_estoque": 124,
+    "caixa_cirurgias_em_excesso": 346
+  },
+  "separacao_efeitos": {
+    "S1_cirurgias": 1152,
+    "S2_cirurgias": 935,
+    "S3_cirurgias": 905,
+    "mudaram_de_lugar_saiu_da_agenda": 267,
+    "mudaram_de_lugar_entrou_da_fila": 50,
+    "variacao_liquida_restricoes_operacionais": -217,
+    "deixaram_de_ser_feitas_por_causa_da_reserva": 30
+  },
+  "metricas_cenario_completo": {
+    "cirurgias": 905,
+    "fila": 395,
+    "cap_total_h": 2280.0,
+    "horas_cirurgia": 1127.467,
+    "horas_setup": 338.5,
+    "horas_espera_medico": 171.033,
+    "horas_vazias_uteis": 301.0,
+    "horas_reservadas_urgencia": 342.0,
+    "ocupacao_sobre_capacidade_total": 0.718,
+    "ocupacao_sobre_capacidade_util": 0.845
+  },
+  "analise_urgencia": {
+    "dias_uteis_historico": 261,
+    "urgencias_por_dia_media": 2.38,
+    "urgencias_por_dia_p90": 5.0,
+    "capacidade_media_bloco_min_dia": 3600.0,
+    "reserva_adotada_min_dia": 540.0,
+    "minutos_urgencia_media": 309.3,
+    "minutos_urgencia_p90": 626.0,
+    "minutos_urgencia_max": "1171",
+    "pct_dias_em_que_reserva_basta": 83.5,
+    "reserva_necessaria_media_pct": 8.59,
+    "reserva_necessaria_p90_pct": 17.39
+  },
+  "ordem_oficial": "SPT",
+  "comparacao_ordens": {
+    "FIFO": {
+      "S1_so_sala": 1091,
+      "S2_operacional": 947,
+      "S3_completo": 899
+    },
+    "SPT": {
+      "S1_so_sala": 1152,
+      "S2_operacional": 935,
+      "S3_completo": 905
+    }
+  }
+}

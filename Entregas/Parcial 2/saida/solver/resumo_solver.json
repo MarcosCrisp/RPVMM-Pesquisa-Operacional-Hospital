@@ -1,0 +1,264 @@
+{
+  "comparacao": {
+    "S1": {
+      "FIFO": 1091,
+      "SPT": 1152,
+      "solver": 1152,
+      "ganho_sobre_melhor_heuristica": 0,
+      "limite_superior_solver": 49400,
+      "cota_so_sala": 1220,
+      "status": "FEASIBLE",
+      "tempo_s": 123.9,
+      "n_vars_y": 49400,
+      "n_vars_x": 296400,
+      "conflitos": 0,
+      "ramificacoes": 0,
+      "cirurgias": 1152,
+      "limite_superior": 49400,
+      "gap_pct": 97.67
+    },
+    "S2": {
+      "FIFO": 947,
+      "SPT": 935,
+      "solver": 947,
+      "ganho_sobre_melhor_heuristica": 0,
+      "limite_superior_solver": 1300,
+      "cota_so_sala": 1220,
+      "status": "FEASIBLE",
+      "tempo_s": 122.6,
+      "n_vars_y": 29826,
+      "n_vars_x": 178956,
+      "conflitos": 0,
+      "ramificacoes": 0,
+      "cirurgias": 947,
+      "limite_superior": 1300,
+      "gap_pct": 27.15
+    },
+    "S3": {
+      "FIFO": 899,
+      "SPT": 905,
+      "solver": 905,
+      "ganho_sobre_melhor_heuristica": 0,
+      "limite_superior_solver": 1300,
+      "cota_so_sala": 1116,
+      "status": "FEASIBLE",
+      "tempo_s": 123.1,
+      "n_vars_y": 29826,
+      "n_vars_x": 178686,
+      "conflitos": 0,
+      "ramificacoes": 0,
+      "cirurgias": 905,
+      "limite_superior": 1300,
+      "gap_pct": 30.38
+    }
+  },
+  "metodos": {
+    "S1": {
+      "workers": "8",
+      "lancadas": {
+        "6 full problem subsolvers": [
+          "core",
+          "default_lp",
+          "fixed",
+          "max_lp_sym",
+          "no_lp",
+          "quick_restart"
+        ],
+        "2 first solution subsolvers": [
+          "fj",
+          "fs_random_no_lp"
+        ],
+        "13 interleaved subsolvers": [
+          "feasibility_pump",
+          "graph_arc_lns",
+          "graph_cst_lns",
+          "graph_dec_lns",
+          "graph_var_lns",
+          "ls",
+          "rins/rens",
+          "rnd_cst_lns",
+          "rnd_var_lns",
+          "scheduling_intervals_lns",
+          "scheduling_precedences_lns",
+          "scheduling_resource_windows_lns",
+          "scheduling_time_window_lns"
+        ],
+        "3 helper subsolvers": [
+          "neighborhood_helper",
+          "synchronization_agent",
+          "update_gap_integral"
+        ]
+      },
+      "solucoes": {
+        "complete_hint": 2
+      },
+      "limites": {
+        "initial_domain": 1
+      },
+      "familias_solucao": {
+        "outra estrategia interna do CP-SAT": 2
+      },
+      "familias_limite": {
+        "Limite trivial vindo do dominio/presolve": 1
+      }
+    },
+    "S2": {
+      "workers": "8",
+      "lancadas": {
+        "6 full problem subsolvers": [
+          "core",
+          "default_lp",
+          "fixed",
+          "max_lp_sym",
+          "no_lp",
+          "quick_restart"
+        ],
+        "2 first solution subsolvers": [
+          "fj",
+          "fs_random_no_lp"
+        ],
+        "13 interleaved subsolvers": [
+          "feasibility_pump",
+          "graph_arc_lns",
+          "graph_cst_lns",
+          "graph_dec_lns",
+          "graph_var_lns",
+          "ls",
+          "rins/rens",
+          "rnd_cst_lns",
+          "rnd_var_lns",
+          "scheduling_intervals_lns",
+          "scheduling_precedences_lns",
+          "scheduling_resource_windows_lns",
+          "scheduling_time_window_lns"
+        ],
+        "3 helper subsolvers": [
+          "neighborhood_helper",
+          "synchronization_agent",
+          "update_gap_integral"
+        ]
+      },
+      "solucoes": {
+        "complete_hint": 2
+      },
+      "limites": {
+        "am1_presolve": 1,
+        "initial_domain": 1
+      },
+      "familias_solucao": {
+        "outra estrategia interna do CP-SAT": 2
+      },
+      "familias_limite": {
+        "Presolve (reducao/limite derivado do modelo)": 1,
+        "Limite trivial vindo do dominio/presolve": 1
+      }
+    },
+    "S3": {
+      "workers": "8",
+      "lancadas": {
+        "6 full problem subsolvers": [
+          "core",
+          "default_lp",
+          "fixed",
+          "max_lp_sym",
+          "no_lp",
+          "quick_restart"
+        ],
+        "2 first solution subsolvers": [
+          "fj",
+          "fs_random_no_lp"
+        ],
+        "13 interleaved subsolvers": [
+          "feasibility_pump",
+          "graph_arc_lns",
+          "graph_cst_lns",
+          "graph_dec_lns",
+          "graph_var_lns",
+          "ls",
+          "rins/rens",
+          "rnd_cst_lns",
+          "rnd_var_lns",
+          "scheduling_intervals_lns",
+          "scheduling_precedences_lns",
+          "scheduling_resource_windows_lns",
+          "scheduling_time_window_lns"
+        ],
+        "3 helper subsolvers": [
+          "neighborhood_helper",
+          "synchronization_agent",
+          "update_gap_integral"
+        ]
+      },
+      "solucoes": {
+        "complete_hint": 2
+      },
+      "limites": {
+        "am1_presolve": 1,
+        "initial_domain": 1
+      },
+      "familias_solucao": {
+        "outra estrategia interna do CP-SAT": 2
+      },
+      "familias_limite": {
+        "Presolve (reducao/limite derivado do modelo)": 1,
+        "Limite trivial vindo do dominio/presolve": 1
+      }
+    }
+  },
+  "separacao_efeitos": {
+    "S1_cirurgias": 1152,
+    "S2_cirurgias": 947,
+    "S3_cirurgias": 905,
+    "mudaram_de_lugar_saiu_da_agenda": 307,
+    "mudaram_de_lugar_entrou_da_fila": 102,
+    "variacao_liquida_restricoes_operacionais": -205,
+    "deixaram_de_ser_feitas_por_causa_da_reserva": 42
+  },
+  "metricas_cenario_completo": {
+    "cirurgias": 905,
+    "fila": 395,
+    "cap_total_h": 2280.0,
+    "horas_cirurgia": 1127.467,
+    "horas_setup": 338.5,
+    "horas_espera_medico": 171.033,
+    "horas_vazias_uteis": 301.0,
+    "horas_reservadas_urgencia": 342.0,
+    "ocupacao_sobre_capacidade_total": 0.718,
+    "ocupacao_sobre_capacidade_util": 0.845
+  },
+  "analise_urgencia": {
+    "dias_uteis_historico": 261,
+    "urgencias_por_dia_media": 2.38,
+    "urgencias_por_dia_p90": 5.0,
+    "capacidade_media_bloco_min_dia": 3600.0,
+    "reserva_adotada_min_dia": 540.0,
+    "minutos_urgencia_media": 309.3,
+    "minutos_urgencia_p90": 626.0,
+    "minutos_urgencia_max": "1171",
+    "pct_dias_em_que_reserva_basta": 83.5,
+    "reserva_necessaria_media_pct": 8.59,
+    "reserva_necessaria_p90_pct": 17.39
+  },
+  "verificador": {
+    "S1": {
+      "cirurgia_repetida": 0,
+      "cirurgia_fora_da_fila": 0,
+      "fora_do_expediente": 0,
+      "invade_reserva_urgencia": 0
+    },
+    "S2": {
+      "cirurgia_repetida": 0,
+      "cirurgia_fora_da_fila": 0,
+      "medico_dia_indisponivel": 0,
+      "fora_do_expediente": 0,
+      "invade_reserva_urgencia": 0
+    },
+    "S3": {
+      "cirurgia_repetida": 0,
+      "cirurgia_fora_da_fila": 0,
+      "medico_dia_indisponivel": 0,
+      "fora_do_expediente": 0,
+      "invade_reserva_urgencia": 0
+    }
+  }
+}

@@ -1,0 +1,13 @@
+parametro,valor,descricao
+data_inicio_horizonte,2026-09-14,Primeiro dia do horizonte de planejamento
+data_fim_horizonte,2026-11-06,Ultimo dia do horizonte de planejamento
+dias_uteis_horizonte,38,"Dias uteis, ja descontados os feriados"
+feriados,2026-10-12;2026-11-02,Datas sem funcionamento eletivo
+custo_capital_mensal,0.011,Taxa para desconto do fluxo de caixa
+custo_overtime_hora_reais,1850.0,Custo da hora de sala fora do horario
+turnover_padrao_min,30,Limpeza e preparo entre duas cirurgias
+qtd_cirurgias_fila,1300,Cirurgias eletivas aguardando agendamento
+qtd_cirurgias_instancia_reduzida,150,Subconjunto sugerido para a fase de modelo exato
+qtd_registros_historico,5368,Cirurgias eletivas dos ultimos 12 meses
+qtd_registros_urgencia,939,Chegadas de urgencia dos ultimos 12 meses
+observacao_privacidade,Base 100% sintetica,"Nenhum dado real de paciente, medico ou operadora"
