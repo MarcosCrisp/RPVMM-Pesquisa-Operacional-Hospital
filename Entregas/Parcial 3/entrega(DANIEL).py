@@ -1,10 +1,10 @@
 """
-Agenda Inteligente do Bloco Cirurgico - Etapa 2 (v4.2 - Escada Continua desde 07:00)
+Agenda Inteligente do Bloco Cirurgico - Etapa 2 (v3 corrigida)
 Construtivo Integrado + Verificador independente
-com RESERVA DE URGENCIA DISTRIBUIDA em escada (1 sala 100% dedicada = 600 min/dia).
+com RESERVA DE URGENCIA DISTRIBUIDA ao longo do dia.
 
 Uso:
-    python entrega3v2.py [--dia 2026-09-15] [--rho 0.85]
+    DATA_DIR=dados python entrega3.py [--dia 2026-09-21] [--rho 0.85] [--espera-max 200]
 """
 import os, sys, glob, json, math, argparse
 from collections import defaultdict
@@ -16,32 +16,33 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 # ----------------------------------------------------------------------------
-# PARAMETROS E VARIAVEIS DE CAPACIDADE
+# PARAMETROS E VARIAVEIS DE CAPACIDADE (ajuste aqui)
 # ----------------------------------------------------------------------------
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 DATA_DIR = os.environ.get("DATA_DIR", r"Dados")
 OUT_DIR = os.path.join(BASE, "saida")
 
-TOTAL_SALAS = None        # Variavel S (None = usa planilhas)
-TOTAL_LEITOS_ENF = None   # Variavel L_enf
-TOTAL_LEITOS_UTI = None   # Variavel L_uti
+# Variaveis de capacidade (None = usa valores das planilhas; int = fixa total de salas/leitos)
+TOTAL_SALAS = None        # Variavel S (ex.: 6, 7 ou 10)
+TOTAL_LEITOS_ENF = None   # Variavel L_enf (ex.: 44 ou 60)
+TOTAL_LEITOS_UTI = None   # Variavel L_uti (ex.: 7 ou 11)
 
-RHO_MAX = 0.85            # fator de utilizacao maximo (salas e leitos)
-RESERVA = 1 - RHO_MAX
-RHO_INCLUI_SETUP = True   # True: carga da sala = dur + setup; False: so a duracao
+RHO_MAX = 0.85            # fator de utilizacao maximo (salas e leitos) -> reserva = 1 - RHO_MAX = 15%
+RESERVA = 1 - RHO_MAX     # valor padrao apenas para exibicao
+RHO_INCLUI_SETUP = True   # True: carga da sala = dur + setup; False: so a duracao (TMC puro)
 SETUP_MIN = 30            # d: setup entre cirurgias
 GAP_MEDICO = 0            # minutos minimos entre duas cirurgias do mesmo medico
-ABERTURA_PADRAO = 7 * 60  # 07:00
+ABERTURA_PADRAO = 7 * 60  # 07:00, usado se o calendario so trouxer minutos
 FECHAMENTO_PADRAO = 17 * 60
-POLITICA_FIM_BASE = "truncar"
+POLITICA_FIM_BASE = "truncar"   # "truncar" ou "proibir" (leitos alem da base de leitos)
 ARQ_AGENDA_ETAPA1 = os.path.join(DATA_DIR, "agenda_etapa1.csv")
 
 # --- janelas de urgencia
-URG_PERCENTIL_ESPERA = 90
-URG_ESPERA_MAX_MIN = None   # None -> espera maxima = L (zero buracos entre blocos da escada)
-URG_SLOT_MIN = None         # None -> 1 sala completa dividida igualmente entre as N salas
-COB_PASSO_MIN = 5
+URG_PERCENTIL_ESPERA = 90   # espera maxima aceitavel = este percentil do tempo_ate_incisao historico
+URG_ESPERA_MAX_MIN = None   # None -> usa o percentil acima; ou fixe um valor em minutos
+URG_SLOT_MIN = None         # None -> ceil(TMC da urgencia) + SETUP_MIN
+COB_PASSO_MIN = 5           # passo (min) da grade de instantes de chegada testados na cobertura
 
 ARQ = {
     "fila":       "fila_cirurgias",
@@ -117,11 +118,12 @@ def col(df, chave, obrig=True):
                 return dc
     if obrig:
         raise KeyError(f"Coluna '{chave}' nao encontrada. Candidatas={cands}. "
-                       f"Colunas da base={list(df.columns)}.")
+                       f"Colunas da base={list(df.columns)}. Ajuste CAND no topo.")
     return None
 
 
 def para_min(x):
+    """'07:00' -> 420 ; 420 -> 420."""
     if isinstance(x, str) and ":" in x:
         h, m = x.strip().split(":")[:2]
         return int(h) * 60 + int(m)
@@ -169,6 +171,7 @@ def carregar(total_salas=TOTAL_SALAS, total_leitos_enf=TOTAL_LEITOS_ENF,
         f = f[f["reduzida"] == 1].reset_index(drop=True)
     I.fila = f
 
+    # Regras de porte e especialidade por sala (05_salas)
     I.sala_portes = {}
     I.sala_espec = {}
     if salas_cfg is not None:
@@ -183,6 +186,7 @@ def carregar(total_salas=TOTAL_SALAS, total_leitos_enf=TOTAL_LEITOS_ENF,
                 val = str(r[ce_cfg]).strip()
                 I.sala_espec[sid] = None if val.upper() == "TODAS" else {x.strip() for x in val.split(";") if x.strip()}
 
+    # Salas x dias: (sala, data) -> (abertura, fechamento) em minutos
     cs, cd = col(cal, "c_sala"), col(cal, "c_data")
     cdp = col(cal, "c_disp", False)
     ca, cf, cm = col(cal, "c_ab", False), col(cal, "c_fe", False), col(cal, "c_min", False)
@@ -226,6 +230,7 @@ def carregar(total_salas=TOTAL_SALAS, total_leitos_enf=TOTAL_LEITOS_ENF,
     I.salas_ids = sorted({s for s, _ in I.salas})
     I.dias = sorted({d for _, d in I.salas})
 
+    # Disponibilidade dos medicos: dia da semana + janela horaria [hora_inicio, hora_fim]
     cm_med, cm_dia = col(med, "m_med"), col(med, "m_dia")
     cm_ini, cm_fim = col(med, "m_ini", False), col(med, "m_fim", False)
     I.disp = set()
@@ -239,6 +244,7 @@ def carregar(total_salas=TOTAL_SALAS, total_leitos_enf=TOTAL_LEITOS_ENF,
         else:
             I.disp_janela[(m_id, d_sem)] = (0, 24 * 60)
 
+    # Caixas CME (estoque + ciclo de reprocessamento + capacidade diaria da autoclave)
     ck_id, ck_est = col(cx, "k_cx"), col(cx, "k_est")
     ck_ciclo = col(cx, "k_ciclo", False)
     ck_auto = col(cx, "k_auto", False)
@@ -257,12 +263,14 @@ def carregar(total_salas=TOTAL_SALAS, total_leitos_enf=TOTAL_LEITOS_ENF,
         p, k = str(p).strip(), str(k).strip()
         I.proc_cx[p][k] = I.proc_cx[p].get(k, 0) + int(q)
 
+    # Leitos disponiveis para cirurgia (variavel por dia ou parametrizada)
     dl = para_data(lei[col(lei, "l_data")])
     enf_raw = pd.to_numeric(lei[col(lei, "l_enf")]).fillna(0).astype(int)
     uti_raw = pd.to_numeric(lei[col(lei, "l_uti")]).fillna(0).astype(int)
     I.cap_enf = {d: (int(total_leitos_enf) if total_leitos_enf is not None else int(v)) for d, v in zip(dl, enf_raw)}
     I.cap_uti = {d: (int(total_leitos_uti) if total_leitos_uti is not None else int(v)) for d, v in zip(dl, uti_raw)}
 
+    # Urgencias: historico + parametros de demanda (lambda, TMC, TMP, espera)
     cu_d, cu_m = col(urg, "u_data"), col(urg, "u_dur", False)
     cu_p, cu_u, cu_e = col(urg, "u_proc", False), col(urg, "u_uti", False), col(urg, "u_esp", False)
     I.urg = pd.DataFrame({
@@ -277,6 +285,7 @@ def carregar(total_salas=TOTAL_SALAS, total_leitos_enf=TOTAL_LEITOS_ENF,
 
 
 def sala_compativel(I, c_row, s):
+    """Verifica porte suportado e especialidade permitida da sala s."""
     portes_ok = I.sala_portes.get(s)
     if portes_ok and c_row.get("porte") and c_row["porte"] not in portes_ok:
         return False
@@ -287,6 +296,7 @@ def sala_compativel(I, c_row, s):
 
 
 def janela_efetiva_sala_medico(I, c_row, s, d, ativos):
+    """Retorna (ab_ef, fe_ef) da sala s no dia d interseccionada com o turno do medico."""
     ab, fe = I.salas[(s, d)]
     if "medico" in ativos:
         m_ab, m_fe = I.disp_janela.get((c_row["medico"], d.isoweekday()), (0, 24 * 60))
@@ -296,6 +306,7 @@ def janela_efetiva_sala_medico(I, c_row, s, d, ativos):
 
 
 def parametros_urgencia(I):
+    """lambda (urgencias/dia util), TMC (min), TMP (dias, enfermaria e UTI) e espera historica."""
     u = I.urg
     uteis = pd.bdate_range(u["data"].min(), u["data"].max())
     cont = u.groupby("data").size().reindex(uteis, fill_value=0)
@@ -318,13 +329,15 @@ def parametros_urgencia(I):
 
 
 # ----------------------------------------------------------------------------
-# 2) REGRAS FISICAS E RESERVA EM ESCADA CONTINUA DESDE 07:00
+# 2) REGRAS FISICAS (o que pode) - usadas pelo motor
 # ----------------------------------------------------------------------------
 def lim_rho(rho, cap):
+    """Maior ocupacao ELETIVA permitida com fator de utilizacao <= rho (cap = leitos ou minutos)."""
     return int(math.floor(rho * cap + 1e-9))
 
 
 def caps_leitos(I, rho):
+    """Capacidade de leitos para ELETIVAS: rho x leitos disponiveis para cirurgia (por dia)."""
     if rho is None:
         return I.cap_enf, I.cap_uti
     return ({d: lim_rho(rho, c) for d, c in I.cap_enf.items()},
@@ -332,58 +345,53 @@ def caps_leitos(I, rho):
 
 
 def carga_sala(dur):
+    """Quanto a cirurgia consome da capacidade de sala no fator de utilizacao."""
     return int(dur) + (SETUP_MIN if RHO_INCLUI_SETUP else 0)
 
 
 def plano_urgencia(I, rho=RHO_MAX):
-    """
-    Reserva o equivalente a 1 sala inteira (100% de 1 sala = C / N_salas),
-    fatiada em K = N_salas blocos continuos em escada desde a abertura (07:00),
-    garantindo disponibilidade imediata entre 07:00 e 10:00 e durante todo o dia.
-    """
-    chave = (round(rho, 6), URG_ESPERA_MAX_MIN, URG_SLOT_MIN, "escada_continua_07h")
+    """Plano de janelas de urgencia por dia (depende so do calendario e do historico)."""
+    chave = (round(rho, 6), URG_ESPERA_MAX_MIN, URG_SLOT_MIN, URG_PERCENTIL_ESPERA)
     cache = I.__dict__.setdefault("_planos", {})
     if chave in cache:
         return cache[chave]
-
+    L = int(URG_SLOT_MIN or (math.ceil(I.u["tmc_min"]) + SETUP_MIN))
+    W_alvo = int(URG_ESPERA_MAX_MIN or I.u["espera_pct"])
     P = {}
     for d in I.dias:
         salas = {s: v for (s, dd), v in I.salas.items() if dd == d}
-        n_salas = len(salas)
         C = sum(fe - ab for ab, fe in salas.values())
-        if n_salas == 0:
-            P[d] = dict(C=0, cap_el=0, K=0, L=0, T0=0, Tcov=0, W=0, Wmin=0, modelo=[], n_salas=0)
+        cap_el = lim_rho(rho, C)
+        elig = {s: v for s, v in salas.items() if v[1] - v[0] >= L}
+        if not elig:
+            P[d] = dict(C=C, cap_el=cap_el, K=0, L=L, T0=0, Tcov=0, W=W_alvo, Wmin=0, modelo=[],
+                        n_salas=len(salas))
             continue
-
-        reserva_1_sala = int(round(C / n_salas))
-        cap_el = min(lim_rho(rho, C), C - reserva_1_sala)
-
-        T0 = min(ab for ab, _ in salas.values())
-        K = n_salas
-        L_ideal = int(URG_SLOT_MIN) if URG_SLOT_MIN else int(round(reserva_1_sala / K))
-        L = min(L_ideal, min(fe - ab for ab, fe in salas.values()))
-
-        # Escada continua sem buracos: bloco k ocupa [T0 + k*L, T0 + (k+1)*L]
-        # Assim sempre existe uma sala 100% reservada a partir de 07:00 (inclusive 07:00-10:00)
-        Tcov = T0 + (K - 1) * L
-        Wmin = L
-        W = int(URG_ESPERA_MAX_MIN) if URG_ESPERA_MAX_MIN is not None else Wmin
-
-        # Ordena salas pelo horario de fechamento (salas que fecham cedo ficam nos degraus da manha)
-        salas_ord = sorted(salas.keys(), key=lambda s: (salas[s][1], salas[s][0], s))
-        modelo = []
-        for k, s in enumerate(salas_ord):
-            ab, fe = salas[s]
-            s0 = max(ab, min(T0 + k * L, fe - L))
-            modelo.append((s, int(s0), int(s0 + L)))
-
-        P[d] = dict(C=C, cap_el=cap_el, K=K, L=L, T0=T0, Tcov=Tcov, W=W, Wmin=Wmin,
-                    modelo=modelo, n_salas=n_salas)
+        K = max(1, (C - cap_el) // L)
+        T0 = min(ab for ab, fe in salas.values())
+        Tcov = max(fe for ab, fe in elig.values()) - L
+        Wmin = int(math.ceil(max(Tcov - T0, 0) / K))
+        W = max(W_alvo, Wmin)
+        starts = [max(T0, Tcov - (K - 1 - k) * Wmin) for k in range(K)]
+        modelo, usadas = [], set()
+        for s0 in starts:
+            cand = [(fe, s) for s, (ab, fe) in salas.items() if ab <= s0 and s0 + L <= fe]
+            if not cand:
+                s_ = max(salas, key=lambda x: salas[x][1])
+                s0 = max(salas[s_][0], min(s0, salas[s_][1] - L))
+                cand = [(salas[s_][1], s_)]
+            pref = [c for c in cand if c[1] not in usadas] or cand
+            fe_, s_ = min(pref)
+            usadas.add(s_)
+            modelo.append((s_, int(s0), int(s0 + L)))
+        P[d] = dict(C=C, cap_el=cap_el, K=K, L=L, T0=T0, Tcov=Tcov, W=W, Wmin=Wmin, modelo=modelo,
+                    n_salas=len(salas))
     cache[chave] = P
     return P
 
 
 def leito_ok(occ, cap, dia0, los, politica):
+    """Cabe +1 paciente em todos os dias corridos [dia0, dia0+los-1]?"""
     for i in range(los):
         d = dia0 + timedelta(days=i)
         if d not in cap:
@@ -396,6 +404,7 @@ def leito_ok(occ, cap, dia0, los, politica):
 
 
 def primeiro_encaixe_medico(intervalos, ini, dur, gap):
+    """Menor inicio >= ini em que [ini, ini+dur) nao colide com o medico."""
     mudou = True
     while mudou:
         mudou = False
@@ -407,6 +416,7 @@ def primeiro_encaixe_medico(intervalos, ini, dur, gap):
 
 
 def _prox_inicio(ini, dur, med_ints, blocos):
+    """Menor inicio >= ini livre para o medico E que nao invada uma janela de urgencia da sala."""
     while True:
         novo = primeiro_encaixe_medico(med_ints, ini, dur, GAP_MEDICO) if med_ints else ini
         for a, b in blocos:
@@ -433,6 +443,10 @@ COLS_AG = ["id", "sala", "data", "inicio", "fim", "medico", "proc", "dur"]
 
 
 def agendar(I, ordem, ativos, rho, politica=POLITICA_FIM_BASE):
+    """
+    ativos: subconjunto de {"medico","cme","leitos"}.
+    rho   : None -> sem reserva de urgencia (S1/S2); float -> fator de utilizacao <= rho + janelas distribuidas.
+    """
     fim_sala = {}
     ocup_med = defaultdict(list)
     sala_do_med = defaultdict(set)
@@ -502,7 +516,7 @@ def agendar(I, ordem, ativos, rho, politica=POLITICA_FIM_BASE):
 
 
 # ----------------------------------------------------------------------------
-# 5) VERIFICADOR INDEPENDENTE
+# 5) VERIFICADOR INDEPENDENTE (nao reutiliza estado do motor)
 # ----------------------------------------------------------------------------
 def _norm_agenda(ag):
     ag = ag.copy()
@@ -515,6 +529,7 @@ def _norm_agenda(ag):
 
 
 def janelas_livres(I, ag_norm, d, minimo=0):
+    """Lacunas livres (sala, ini, fim) do dia d, RECALCULADAS a partir da agenda."""
     por_sala = defaultdict(list)
     if ag_norm is not None and len(ag_norm):
         g = ag_norm[ag_norm["data"] == d]
@@ -536,6 +551,7 @@ def janelas_livres(I, ag_norm, d, minimo=0):
 
 
 def cobertura_urgencia(I, ag, rho=RHO_MAX):
+    """Tempo de espera ate poder iniciar uma urgencia (TMC+setup) numa lacuna livre real."""
     P = plano_urgencia(I, rho if rho is not None else RHO_MAX)
     agn = _norm_agenda(ag) if len(ag) else None
     por_dia, todas = {}, []
@@ -572,6 +588,7 @@ def cobertura_urgencia(I, ag, rho=RHO_MAX):
 
 
 def verificar(I, ag, rho, ativos=("medico", "cme", "leitos"), politica=POLITICA_FIM_BASE):
+    """Conta violacoes por tipo. Tudo zero == agenda valida."""
     v = defaultdict(int)
     if len(ag) == 0:
         return dict(v)
@@ -669,9 +686,10 @@ def total_violacoes(v):
 
 
 # ----------------------------------------------------------------------------
-# 6) ENTREGAS E GRAFICO PROFISSIONAL
+# 6) ENTREGAS
 # ----------------------------------------------------------------------------
 def cota_superior(I, rho):
+    """Limite superior de cirurgias olhando so o fator de utilizacao das salas."""
     if rho is None:
         cap = sum(fe - ab + SETUP_MIN for ab, fe in I.salas.values())
         custo = np.sort((I.fila["dur"] + SETUP_MIN).values)
@@ -723,6 +741,7 @@ def metricas(I, ag, rho):
 
 
 def fatores_utilizacao(I, ag, rho):
+    """Formulas: rho = demanda media diaria x TMC|TMP / total de salas|leitos."""
     u = I.u
     n_dias = len(I.dias)
     agn = _norm_agenda(ag) if len(ag) else None
@@ -769,6 +788,7 @@ def fatores_utilizacao(I, ag, rho):
 
 
 def dimensionamento(I, rho=RHO_MAX):
+    """Quantas salas/leitos seriam necessarios p/ rho <= 85% so com a demanda de urgencia (e a reserva atual)."""
     u = I.u
     P = plano_urgencia(I, rho)
     reserva_min_dia = np.mean([p["C"] - p["cap_el"] for p in P.values()])
@@ -790,6 +810,7 @@ def dimensionamento(I, rho=RHO_MAX):
 
 
 def compromisso_reserva(I, valores=(0.90, 0.85, 0.80, 0.75, 0.70)):
+    """Quanto a reserva (1-rho) compra de cobertura: janelas por dia e espera maxima garantida."""
     out = []
     for r in valores:
         P = plano_urgencia(I, r)
@@ -801,6 +822,7 @@ def compromisso_reserva(I, valores=(0.90, 0.85, 0.80, 0.75, 0.70)):
 
 
 def analise_urgencia(I, rho=RHO_MAX):
+    """Analise historica das urgencias parametrizada pelo fator de utilizacao rho adotado."""
     reserva_adotada = 1.0 - (rho if rho is not None else RHO_MAX)
     u = I.urg.copy()
     d0, d1 = u["data"].min(), u["data"].max()
@@ -827,112 +849,51 @@ def hhmm(m):
     return f"{int(m // 60):02d}:{int(m % 60):02d}"
 
 
-def mapa_dia(I, ag, dia, arq, rho, blocos_urg=None):
+def mapa_dia(I, ag, dia, arq, rho):
     ag = _norm_agenda(ag)
-    g = ag[ag["data"] == dia].copy()
-    F_idx = I.fila.set_index("id")
-    if len(g):
-        g["espec"] = g["id"].map(F_idx["especialidade"]).fillna("Geral")
-
-    grupo_col = "espec" if ("espec" in g and g["espec"].nunique() > 1) else "medico"
-    grupos = sorted(g[grupo_col].unique()) if len(g) else []
-    paleta = ["#59A14F", "#F28E2B", "#E15759", "#76B7B2", "#EDC948",
-              "#B07AA1", "#FF9DA7", "#9C755F", "#86BCB6", "#8CD17D"]
-    cor = {k: paleta[i % len(paleta)] for i, k in enumerate(grupos)}
-
+    g = ag[ag["data"] == dia]
+    medicos = sorted(g["medico"].unique()) if "medico" in g else []
+    cmap = plt.get_cmap("tab20")
+    cor = {m: cmap(i % 20) for i, m in enumerate(medicos)}
     p = plano_urgencia(I, rho if rho is not None else RHO_MAX)[dia]
-    urg_dia = blocos_urg if blocos_urg is not None else p["modelo"]
-
-    fig, ax = plt.subplots(figsize=(16, 1.15 * len(I.salas_ids) + 2.0), dpi=150)
-    fig.patch.set_facecolor("white")
-    ax.set_facecolor("#FAFAFA")
+    jan = janelas_livres(I, ag, dia, minimo=0)
+    fig, ax = plt.subplots(figsize=(15, 1.1 * len(I.salas_ids) + 1.5))
     yidx = {s: y for y, s in enumerate(I.salas_ids)}
-
-    # 1. Expediente disponivel da sala
     for s in I.salas_ids:
         if (s, dia) not in I.salas:
             continue
         ab, fe = I.salas[(s, dia)]
-        ax.broken_barh([(ab / 60, (fe - ab) / 60)], (yidx[s] - 0.38, 0.76),
-                       facecolor="#EFEFEF", edgecolor="#CCCCCC", linewidth=0.8, zorder=1)
-
-    # 2. Blocos de Reserva de Urgencia (em azul, distribuidos em escada desde 07:00)
-    rot_urg = True
-    total_urg_min = 0
-    for s, a, b in urg_dia:
-        if s not in yidx:
-            continue
-        total_urg_min += (b - a)
-        ax.broken_barh([(a / 60, (b - a) / 60)], (yidx[s] - 0.34, 0.68),
-                       facecolor="#2B7BBA", edgecolor="#1B4F72", linewidth=1.1, alpha=0.88,
-                       label="Reserva de Urgência (distribuída)" if rot_urg else None, zorder=2)
-        ax.text((a + b) / 120, yidx[s], f"URGÊNCIA\n{hhmm(a)}–{hhmm(b)}",
-                ha="center", va="center", fontsize=6.8, fontweight="bold", color="white", zorder=4)
-        rot_urg = False
-
-    # 3. Cirurgias Eletivas + Setup (30 min)
-    rot_setup = True
+        ax.broken_barh([(ab / 60, (fe - ab) / 60)], (yidx[s] - .42, .84), facecolor="#f4f4f4", edgecolor="#bbb")
+    rot = True
+    for s, a, b in jan:
+        if b - a >= p["L"]:
+            ax.broken_barh([(a / 60, (b - a) / 60)], (yidx[s] - .42, .84), facecolor="#ffd9d9", edgecolor="#d66",
+                           hatch="//", label="Livre p/ urgencia (>= %d min)" % p["L"] if rot else None)
+            rot = False
     for _, r in g.iterrows():
         y = yidx[r["sala"]]
-        ini_h = r["inicio"] / 60
-        dur_h = (r["fim"] - r["inicio"]) / 60
-        ab, fe = I.salas[(r["sala"], dia)]
-
-        ax.broken_barh([(ini_h, dur_h)], (y - 0.32, 0.64),
-                       facecolor=cor.get(r[grupo_col], "#59A14F"),
-                       edgecolor="#2C3E50", linewidth=0.9, alpha=0.92, zorder=3)
-
-        fim_setup = min(r["fim"] + SETUP_MIN, fe)
-        if fim_setup > r["fim"]:
-            ax.broken_barh([(r["fim"] / 60, (fim_setup - r["fim"]) / 60)], (y - 0.32, 0.64),
-                           facecolor="#D5D8DC", edgecolor="#AEB6BF", hatch="///", linewidth=0.5,
-                           label=f"Setup ({SETUP_MIN} min)" if rot_setup else None, zorder=3)
-            rot_setup = False
-
-        dur_min = r["fim"] - r["inicio"]
-        if dur_min >= 75:
-            txt = f"{r['id']}\n{r['medico']} • {hhmm(r['inicio'])}–{hhmm(r['fim'])}"
-            fs = 7.0
-        elif dur_min >= 45:
-            txt = f"{r['id']}\n{hhmm(r['inicio'])}–{hhmm(r['fim'])}"
-            fs = 6.2
-        else:
-            txt = f"{r['id']}"
-            fs = 5.8
-        ax.text(ini_h + dur_h / 2, y, txt, ha="center", va="center",
-                fontsize=fs, fontweight="bold", color="#1A1A1A", zorder=4)
-
-    for k in grupos[:8]:
-        ax.bar(0, 0, color=cor[k], edgecolor="#2C3E50", label=str(k))
-
+        ax.broken_barh([(r["inicio"] / 60, (r["fim"] - r["inicio"]) / 60)], (y - .35, .7),
+                       facecolor=cor.get(r["medico"], "C0"), edgecolor="k")
+        ax.text((r["inicio"] + r["fim"]) / 120, y, f"#{r['id']}\nMed {r['medico']}\n{hhmm(r['inicio'])}-{hhmm(r['fim'])}",
+                ha="center", va="center", fontsize=6)
+    if p["K"]:
+        ax.axvspan(p["T0"] / 60, p["Tcov"] / 60, ymin=0, ymax=0.015, color="#d00",
+                   label="Chegadas de urgencia cobertas (%s-%s)" % (hhmm(p["T0"]), hhmm(p["Tcov"])))
     ax.set_yticks(range(len(I.salas_ids)))
-    ax.set_yticklabels([s.replace("SALA", "Sala ") for s in I.salas_ids], fontsize=10, fontweight="bold", color="#333")
+    ax.set_yticklabels([f"Sala {s}" for s in I.salas_ids])
     ax.invert_yaxis()
-    horas = range(6, 21)
-    ax.set_xticks(horas)
-    ax.set_xticklabels([f"{h:02d}:00" for h in horas], fontsize=9, color="#333")
-    ax.set_xlim(6.5, 19.5)
-    ax.set_xlabel("Horário do dia", fontsize=10, fontweight="bold", labelpad=8, color="#333")
-    ax.grid(axis="x", linestyle=":", alpha=0.5, color="#999", zorder=0)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#BBB")
-    ax.spines["bottom"].set_color("#BBB")
-
-    sub = (f"Reserva total de urgência: {total_urg_min} min ({total_urg_min / 60:.1f}h = 1 sala completa) "
-           f"distribuída em {len(urg_dia)} blocos desde {hhmm(p['T0'])}")
-    fig.suptitle(f"Agenda do Bloco Cirúrgico — {dia:%d/%m/%Y} ({len(g)} cirurgias eletivas)",
-                 fontsize=13, fontweight="bold", y=0.97, color="#1A1A1A")
-    ax.set_title(sub, fontsize=9.5, color="#555", pad=28)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=6,
-              frameon=True, facecolor="white", edgecolor="#DDD", fontsize=8)
-
-    plt.tight_layout(rect=[0, 0, 1, 0.94])
-    fig.savefig(arq, dpi=180)
+    ax.set_xlabel("Hora do dia")
+    ax.set_xticks(range(6, 21))
+    ax.grid(axis="x", alpha=.3)
+    ax.legend(loc="upper right", fontsize=8)
+    ax.set_title(f"Mapa do dia {dia:%d/%m/%Y} - {len(g)} cirurgias | janelas de urgencia (hachurado): espera max. garantida {p['W']} min")
+    plt.tight_layout()
+    fig.savefig(arq, dpi=150)
     plt.close(fig)
 
 
 def exportar_janelas(I, ag, arq, rho=RHO_MAX):
+    """CSV com as janelas livres (>= tamanho da janela de urgencia) de cada dia, respeitando rho."""
     agn = _norm_agenda(ag) if len(ag) else None
     P = plano_urgencia(I, rho if rho is not None else RHO_MAX)
     rows = []
