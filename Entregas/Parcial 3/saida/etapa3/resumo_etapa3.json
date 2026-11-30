@@ -1,55 +1,93 @@
 {
   "cenario": "S3",
   "reserva": 0.15,
+  "modelo_reserva": "escada",
+  "rho": 0.85,
   "setup_min": 30,
   "turno_medico": true,
   "seed": 42,
   "etapas": {
     "construtivo_FIFO": {
-      "cirurgias": 903,
+      "cirurgias": 880,
       "violacoes": 0,
       "tempo_s": 0.09
     },
     "construtivo_SPT": {
-      "cirurgias": 870,
+      "cirurgias": 821,
       "violacoes": 0,
-      "tempo_s": 0.05
+      "tempo_s": 0.09
     },
     "melhor_inicial": {
-      "cirurgias": 903,
+      "cirurgias": 880,
       "violacoes": 0,
-      "tempo_s": 1.02
+      "tempo_s": 1.46
     },
     "final": {
-      "cirurgias": 949,
+      "cirurgias": 937,
       "violacoes": 0,
-      "tempo_s": 60.0,
-      "iteracoes": 25949,
-      "aceitas": 18712
+      "tempo_s": 60.01,
+      "iteracoes": 15232,
+      "aceitas": 10573
     }
   },
   "metricas": {
-    "cirurgias": 949,
-    "fila_restante": 351,
+    "cirurgias": 937,
+    "fila_restante": 363,
+    "modelo_reserva": "escada",
     "horas_capacidade_total": 2280.0,
-    "horas_capacidade_util": 1938.0,
-    "horas_cirurgia": 1259.4,
-    "horas_setup": 360.5,
-    "ocupacao_capacidade_util": 0.836,
+    "horas_reservadas_urgencia": 380.0,
+    "horas_capacidade_util": 1900.0,
+    "horas_cirurgia": 1210.5,
+    "horas_setup": 354.5,
+    "ocupacao_capacidade_util": 0.824,
+    "cobertura_urgencia": {
+      "dias_cobertos": 38,
+      "dias": 38,
+      "espera_max_min": 95,
+      "espera_media_min": 23.2,
+      "pct_instantes_cobertos": 100.0,
+      "W_garantido_min": 100
+    },
     "cirurgias_por_prioridade": {
-      "1": 77,
-      "2": 190,
-      "3": 409,
-      "4": 273
+      "1": 76,
+      "2": 188,
+      "3": 407,
+      "4": 266
     }
   },
   "analise_urgencia": {
     "dias_uteis_historico": 261,
     "urgencias_por_dia_media": 2.38,
-    "minutos_reservados_dia": 540.0,
+    "minutos_reservados_dia": 600.0,
     "minutos_urgencia_dia_media": 309.3,
     "minutos_urgencia_dia_p90": 626.0,
-    "pct_dias_em_que_a_reserva_basta": 83.5,
+    "pct_dias_em_que_a_reserva_basta": 88.1,
     "reserva_necessaria_p90_pct": 17.39
+  },
+  "reserva_vs_demanda_urgencia": {
+    "parametros_urgencia": {
+      "lam": 2.379,
+      "tmc_min": 130.016,
+      "tmp_enf": 2.978,
+      "tmp_uti": 0.769,
+      "p_uti": 0.316,
+      "espera_p50_min": 101.0,
+      "espera_p90_min": 198.0
+    },
+    "salas": {
+      "reserva_min_dia": 600.0,
+      "demanda_urgencia_min_dia": 380.7,
+      "uso_da_reserva_pct": 63.5
+    },
+    "enfermaria": {
+      "leitos_reservados_medio": 9.61,
+      "demanda_urgencia_leitos": 5.06,
+      "uso_da_reserva_pct": 52.7
+    },
+    "uti": {
+      "leitos_reservados_medio": 2.15,
+      "demanda_urgencia_leitos": 1.31,
+      "uso_da_reserva_pct": 60.9
+    }
   }
 }
