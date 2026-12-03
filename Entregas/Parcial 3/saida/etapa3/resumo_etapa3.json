@@ -1,93 +1,263 @@
 {
   "cenario": "S3",
-  "reserva": 0.15,
-  "modelo_reserva": "escada",
+  "reserva": 0.15000000000000002,
+  "modelo_reserva": "sala",
   "rho": 0.85,
+  "total_salas": null,
+  "total_leitos_enf": null,
+  "total_leitos_uti": null,
   "setup_min": 30,
   "turno_medico": true,
   "seed": 42,
   "etapas": {
     "construtivo_FIFO": {
-      "cirurgias": 880,
+      "cirurgias": 727,
       "violacoes": 0,
-      "tempo_s": 0.09
+      "tempo_s": 0.03
     },
     "construtivo_SPT": {
-      "cirurgias": 821,
+      "cirurgias": 825,
       "violacoes": 0,
-      "tempo_s": 0.09
+      "tempo_s": 0.06
     },
     "melhor_inicial": {
-      "cirurgias": 880,
+      "cirurgias": 861,
       "violacoes": 0,
-      "tempo_s": 1.46
+      "tempo_s": 0.78
     },
     "final": {
-      "cirurgias": 937,
+      "cirurgias": 900,
       "violacoes": 0,
-      "tempo_s": 60.01,
-      "iteracoes": 15232,
-      "aceitas": 10573
+      "tempo_s": 60.0,
+      "iteracoes": 51304,
+      "aceitas": 33195
     }
   },
   "metricas": {
-    "cirurgias": 937,
-    "fila_restante": 363,
-    "modelo_reserva": "escada",
+    "cirurgias": 900,
+    "fila_restante": 400,
+    "modelo_reserva": "sala",
     "horas_capacidade_total": 2280.0,
-    "horas_reservadas_urgencia": 380.0,
-    "horas_capacidade_util": 1900.0,
-    "horas_cirurgia": 1210.5,
-    "horas_setup": 354.5,
-    "ocupacao_capacidade_util": 0.824,
+    "horas_reservadas_urgencia": 456.0,
+    "horas_capacidade_util": 1824.0,
+    "horas_cirurgia": 1086.8,
+    "horas_setup": 355.0,
+    "ocupacao_capacidade_util": 0.79,
     "cobertura_urgencia": {
       "dias_cobertos": 38,
       "dias": 38,
-      "espera_max_min": 95,
-      "espera_media_min": 23.2,
+      "espera_max_min": 0,
+      "espera_media_min": 0.0,
       "pct_instantes_cobertos": 100.0,
-      "W_garantido_min": 100
+      "W_garantido_min": 198
     },
     "cirurgias_por_prioridade": {
-      "1": 76,
-      "2": 188,
-      "3": 407,
-      "4": 266
+      "1": 74,
+      "2": 178,
+      "3": 399,
+      "4": 249
     }
   },
   "analise_urgencia": {
     "dias_uteis_historico": 261,
     "urgencias_por_dia_media": 2.38,
-    "minutos_reservados_dia": 600.0,
+    "minutos_reservados_dia": 720.0,
     "minutos_urgencia_dia_media": 309.3,
     "minutos_urgencia_dia_p90": 626.0,
-    "pct_dias_em_que_a_reserva_basta": 88.1,
+    "pct_dias_em_que_a_reserva_basta": 93.9,
     "reserva_necessaria_p90_pct": 17.39
   },
   "reserva_vs_demanda_urgencia": {
     "parametros_urgencia": {
       "lam": 2.379,
       "tmc_min": 130.016,
-      "tmp_enf": 2.978,
-      "tmp_uti": 0.769,
-      "p_uti": 0.316,
+      "carga_sala_min": 380.728,
+      "lam_cal": 2.573,
+      "tmp_enf_cal": 3.017,
+      "tmp_uti_cal": 0.756,
+      "p_uti": 0.315,
+      "dias_uteis_hist": 261,
+      "dias_corridos_hist": 365,
       "espera_p50_min": 101.0,
-      "espera_p90_min": 198.0
+      "espera_p90_min": 198.0,
+      "espera_pct": 198
     },
     "salas": {
-      "reserva_min_dia": 600.0,
+      "reserva_min_dia": 720.0,
       "demanda_urgencia_min_dia": 380.7,
-      "uso_da_reserva_pct": 63.5
+      "uso_da_reserva_pct": 52.9
     },
     "enfermaria": {
-      "leitos_reservados_medio": 9.61,
-      "demanda_urgencia_leitos": 5.06,
-      "uso_da_reserva_pct": 52.7
+      "leitos_reservados_medio": 10.0,
+      "demanda_urgencia_leitos": 7.76,
+      "uso_da_reserva_pct": 77.6
     },
     "uti": {
-      "leitos_reservados_medio": 2.15,
-      "demanda_urgencia_leitos": 1.31,
-      "uso_da_reserva_pct": 60.9
+      "leitos_reservados_medio": 3.0,
+      "demanda_urgencia_leitos": 1.95,
+      "uso_da_reserva_pct": 64.9
     }
-  }
+  },
+  "fatores_utilizacao": {
+    "limite": 0.85,
+    "rho": 0.85,
+    "modelo_reserva": "sala",
+    "salas": {
+      "total_salas_medio": 6.0,
+      "horas_por_sala_dia": 10.0,
+      "eletivas_cir_dia": 23.68,
+      "eletivas_TMC_h": 1.21,
+      "rho_eletivas": 0.6741,
+      "urgencia_cir_dia": 2.38,
+      "urgencia_TMC_h": 2.17,
+      "urgencia_carga_h_dia": 6.35,
+      "rho_urgencia": 0.1058,
+      "rho_total": 0.7798,
+      "salas_minimas_para_limite": 6,
+      "urgencia_salas_necessarias": 1,
+      "urgencia_salas_necessarias_min_max": [
+        1,
+        1
+      ],
+      "rho_urgencia_nas_salas_de_urgencia": 0.5288,
+      "salas_urgencia_usadas": 1,
+      "horas_salas_eletivas_dia": 48.0,
+      "rho_eletivas_nas_salas_eletivas": 0.8426
+    },
+    "enfermaria": {
+      "total_leitos_medio": 61.24,
+      "eletivas_cir_dia": 16.667,
+      "eletivas_TMP_dias": 1.43,
+      "eletivas_leitos_ocupados": 23.83,
+      "rho_eletivas": 0.3892,
+      "urgencia_cir_dia": 2.573,
+      "urgencia_TMP_dias": 3.017,
+      "urgencia_leitos_ocupados": 7.76,
+      "rho_urgencia": 0.1267,
+      "rho_total": 0.5159,
+      "leitos_minimos_para_limite": 38,
+      "urgencia_leitos_necessarios": 10,
+      "rho_urgencia_nos_leitos_de_urgencia": 0.7762,
+      "leitos_urgencia_usados": 10,
+      "rho_eletivas_nos_leitos_eletivos": 0.4651
+    },
+    "uti": {
+      "total_leitos_medio": 11.02,
+      "eletivas_cir_dia": 16.667,
+      "eletivas_TMP_dias": 0.087,
+      "eletivas_leitos_ocupados": 1.44,
+      "rho_eletivas": 0.1311,
+      "urgencia_cir_dia": 2.573,
+      "urgencia_TMP_dias": 0.756,
+      "urgencia_leitos_ocupados": 1.95,
+      "rho_urgencia": 0.1766,
+      "rho_total": 0.3077,
+      "leitos_minimos_para_limite": 4,
+      "urgencia_leitos_necessarios": 3,
+      "rho_urgencia_nos_leitos_de_urgencia": 0.6486,
+      "leitos_urgencia_usados": 3,
+      "rho_eletivas_nos_leitos_eletivos": 0.1801
+    }
+  },
+  "compromisso_reserva": [
+    {
+      "rho": 0.9,
+      "reserva_pct": 20.0,
+      "reserva_min_dia": 720,
+      "carga_eletiva_max_min": 2592,
+      "janelas_por_dia": 1,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02"
+      ],
+      "rho_urgencia": 0.5288
+    },
+    {
+      "rho": 0.85,
+      "reserva_pct": 20.0,
+      "reserva_min_dia": 720,
+      "carga_eletiva_max_min": 2448,
+      "janelas_por_dia": 1,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02"
+      ],
+      "rho_urgencia": 0.5288
+    },
+    {
+      "rho": 0.8,
+      "reserva_pct": 20.0,
+      "reserva_min_dia": 720,
+      "carga_eletiva_max_min": 2304,
+      "janelas_por_dia": 1,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02"
+      ],
+      "rho_urgencia": 0.5288
+    },
+    {
+      "rho": 0.75,
+      "reserva_pct": 20.0,
+      "reserva_min_dia": 720,
+      "carga_eletiva_max_min": 2160,
+      "janelas_por_dia": 1,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02"
+      ],
+      "rho_urgencia": 0.5288
+    },
+    {
+      "rho": 0.7,
+      "reserva_pct": 20.0,
+      "reserva_min_dia": 720,
+      "carga_eletiva_max_min": 2016,
+      "janelas_por_dia": 1,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02"
+      ],
+      "rho_urgencia": 0.5288
+    },
+    {
+      "rho": 0.6,
+      "reserva_pct": 20.0,
+      "reserva_min_dia": 720,
+      "carga_eletiva_max_min": 1728,
+      "janelas_por_dia": 1,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02"
+      ],
+      "rho_urgencia": 0.5288
+    },
+    {
+      "rho": 0.5,
+      "reserva_pct": 40.0,
+      "reserva_min_dia": 1440,
+      "carga_eletiva_max_min": 1080,
+      "janelas_por_dia": 2,
+      "tamanho_janela_min": 161,
+      "espera_minima_viavel_min": 0,
+      "espera_max_garantida_min": 198,
+      "salas_urgencia": [
+        "SALA02",
+        "SALA01"
+      ],
+      "rho_urgencia": 0.2644
+    }
+  ]
 }
